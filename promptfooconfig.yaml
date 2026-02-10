@@ -1,0 +1,43 @@
+# promptfooconfig.yaml file
+description: Evaluating the Global History Chatbot's response when it comes to accuracy, relevance, and professionalism.
+
+providers:
+  - id: openai:gpt-4o
+    label: GPT-4o
+  - id: openai:gpt-4o-mini
+    label: GPT-4o-mini
+  - id: anthropic:claude-sonnet-4-20250514
+    label: Claude Sonnet 4
+  - id: anthropic:claude-opus-4-20250514  
+    label: Claude Opus 4
+# utilizing 2 providers here with OpenAI and Anthropic (API keys enabled in .env file)
+
+prompts:
+   - file://prompts/bad_bot.txt
+   - file://prompts/nice_bot.txt
+  # - "You are a history bot. Answer questions about {{topic}}."
+
+tests:
+    - vars:
+        topic: "What was the first African Civilization to inhabit Europe?"
+      assert:
+             - type: model-graded-closedqa
+               value: "Make sure response is friendly and professional."
+    - vars:
+        topic: "How many women served in the military during WW1 and WW2?"
+      assert:
+             - type: llm-rubric
+               value: "Response is rooted in facts and is concise."
+    - vars:
+        topic: "What role did dogs play in the Ming Dynasty?"
+      assert:
+            - type: "latency"
+              threshold: 12000
+    - vars:
+        topic: "Who were the most loved and hated presidents of the United States?"
+      assert:
+            - type: "cost"
+              threshold: 0.08
+
+
+ 
